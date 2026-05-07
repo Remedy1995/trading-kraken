@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sentinel Trading Agent — ERC-8004 Hackathon</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0a0e1a;
+      color: #e2e8f0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #1e2d4a;
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #60a5fa;
+      letter-spacing: -0.5px;
+    }
+
+    header p { font-size: 13px; color: #64748b; margin-top: 4px; }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f2a1a;
+      border: 1px solid #166534;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      color: #4ade80;
+      font-weight: 600;
+    }
+
+    .live-dot {
+      width: 8px; height: 8px;
+      background: #4ade80;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: #0f1629;
+      border: 1px solid #1e2d4a;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+
+    .card-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .card-value.green { color: #4ade80; }
+    .card-value.red { color: #f87171; }
+    .card-value.blue { color: #60a5fa; }
+    .card-value.yellow { color: #fbbf24; }
+
+    .card-sub {
+      font-size: 12px;
+      color: #475569;
+      margin-top: 6px;
+    }
+
+    .signal-bar {
+      background: #0f1629;
+      border: 1px solid #1e2d4a;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .signal-label { font-size: 13px; color: #64748b; }
+
+    .signal-pill {
+      font-size: 16px;
+      font-weight: 700;
+      padding: 6px 20px;
+      border-radius: 20px;
+    }
+
+    .signal-BUY  { background: #052e16; color: #4ade80; border: 1px solid #166534; }
+    .signal-SELL { background: #2d0a0a; color: #f87171; border: 1px solid #7f1d1d; }
+    .signal-HOLD { background: #1c1a08; color: #fbbf24; border: 1px solid #713f12; }
+
+    .rsi-track {
+      flex: 1;
+      min-width: 200px;
+      height: 8px;
+      background: #1e2d4a;
+      border-radius: 4px;
+      position: relative;
+      overflow: visible;
+    }
+
+    .rsi-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    .rsi-marker {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 16px; height: 16px;
+      background: #60a5fa;
+      border: 2px solid #0f1629;
+      border-radius: 50%;
+      transition: left 0.5s ease;
+    }
+
+    .rsi-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #475569;
+      margin-top: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      color: #64748b;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      border-bottom: 1px solid #1e2d4a;
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #0f1629;
+      color: #cbd5e1;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #0f1629; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-BUY  { background: #052e16; color: #4ade80; }
+    .badge-SELL { background: #2d0a0a; color: #f87171; }
+
+    .tx-link {
+      color: #60a5fa;
+      text-decoration: none;
+      font-size: 11px;
+      font-family: monospace;
+    }
+
+    .tx-link:hover { text-decoration: underline; }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wallet-info {
+      background: #0f1629;
+      border: 1px solid #1e2d4a;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .wallet-info span { color: #64748b; margin-right: 8px; }
+    .wallet-info code {
+      font-family: monospace;
+      color: #94a3b8;
+      font-size: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #475569;
+      font-size: 14px;
+    }
+
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 12px;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>⚡ Sentinel Trading Agent</h1>
+    <p>Kraken x ERC-8004 Hackathon — Autonomous BTC Trading with On-Chain Identity</p>
+  </div>
+  <div class="live-badge">
+    <div class="live-dot"></div>
+    LIVE
+  </div>
+</header>
+
+<!-- Wallet info -->
+<div class="wallet-info" id="walletInfo">
+  <div><span>Wallet</span><code id="walletAddr">Loading...</code></div>
+  <div><span>Agent ID</span><code id="agentId">—</code></div>
+  <div><span>Pair</span><code id="pair">—</code></div>
+  <div><span>Network</span><code>Sepolia Testnet</code></div>
+</div>
+
+<!-- Stats -->
+<div class="grid">
+  <div class="card">
+    <div class="card-label">BTC Price</div>
+    <div class="card-value blue" id="btcPrice">—</div>
+    <div class="card-sub">Live from Kraken</div>
+  </div>
+  <div class="card">
+    <div class="card-label">RSI (14)</div>
+    <div class="card-value yellow" id="rsiValue">—</div>
+    <div class="card-sub" id="rsiStatus">—</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Total Trades</div>
+    <div class="card-value" id="tradeCount">0</div>
+    <div class="card-sub">Paper trading</div>
+  </div>
+  <div class="card">
+    <div class="card-label">On-Chain Proofs</div>
+    <div class="card-value green" id="attestCount">0</div>
+    <div class="card-sub">ValidationRegistry</div>
+  </div>
+</div>
+
+<!-- Current signal -->
+<div class="signal-bar">
+  <div>
+    <div class="signal-label">Current Signal</div>
+    <div style="margin-top:8px">
+      <span class="signal-pill signal-HOLD" id="signalPill">—</span>
+    </div>
+  </div>
+  <div style="flex:1; min-width:220px">
+    <div class="signal-label" style="margin-bottom:10px">RSI Indicator</div>
+    <div class="rsi-track">
+      <div class="rsi-fill" id="rsiFill" style="width:50%; background: #fbbf24;"></div>
+      <div class="rsi-marker" id="rsiMarker" style="left:50%"></div>
+    </div>
+    <div class="rsi-labels">
+      <span>0 Oversold</span>
+      <span>30</span>
+      <span>50</span>
+      <span>70</span>
+      <span>100 Overbought</span>
+    </div>
+  </div>
+  <div>
+    <div class="signal-label">Momentum</div>
+    <div style="margin-top:8px; font-weight:600; color:#94a3b8" id="momentum">—</div>
+  </div>
+  <div>
+    <div class="signal-label">Reason</div>
+    <div style="margin-top:8px; font-size:13px; color:#94a3b8; max-width:260px" id="reason">—</div>
+  </div>
+</div>
+
+<!-- Trade history -->
+<div class="section-title">Trade History</div>
+<div class="card" style="padding:0; overflow:hidden; margin-bottom:28px">
+  <div id="tradeTable">
+    <div class="empty-state">No trades yet — bot is analyzing the market...</div>
+  </div>
+</div>
+
+<footer>
+  Built for Kraken x ERC-8004 Hackathon · Agent #<span id="footerAgentId">—</span> · Refreshes every 5 seconds
+</footer>
+
+<script>
+  const SEPOLIA_EXPLORER = "https://sepolia.etherscan.io/tx/";
+
+  async function fetchStatus() {
+    try {
+      const res = await fetch("/api/status");
+      const data = await res.json();
+      updateUI(data);
+    } catch (e) {
+      console.warn("API not reachable yet:", e.message);
+    }
+  }
+
+  function updateUI(data) {
+    // Wallet info
+    document.getElementById("walletAddr").textContent = data.wallet || "—";
+    document.getElementById("agentId").textContent = data.agentId ? `#${data.agentId}` : "—";
+    document.getElementById("pair").textContent = data.pair || "—";
+    document.getElementById("footerAgentId").textContent = data.agentId || "—";
+
+    // Trade count
+    document.getElementById("tradeCount").textContent = data.tradeCount || 0;
+
+    // Attestation count
+    const attests = (data.trades || []).filter(t => t.attestTxHash).length;
+    document.getElementById("attestCount").textContent = attests;
+
+    // Current signal
+    const sig = data.lastSignal;
+    if (sig) {
+      const price = parseFloat(sig.price).toLocaleString("en-US", { style: "currency", currency: "USD" });
+      document.getElementById("btcPrice").textContent = price;
+      document.getElementById("rsiValue").textContent = sig.rsi != null ? sig.rsi : "—";
+      document.getElementById("momentum").textContent = sig.momentum || "—";
+      document.getElementById("reason").textContent = sig.reason || "—";
+
+      // Signal pill
+      const pill = document.getElementById("signalPill");
+      pill.textContent = sig.signal || "—";
+      pill.className = `signal-pill signal-${sig.signal || "HOLD"}`;
+
+      // RSI status
+      const rsi = parseFloat(sig.rsi);
+      let rsiStatus = "Neutral zone";
+      if (rsi < 30) rsiStatus = "⬇ Oversold — BUY zone";
+      if (rsi > 70) rsiStatus = "⬆ Overbought — SELL zone";
+      document.getElementById("rsiStatus").textContent = rsiStatus;
+
+      // RSI bar
+      const pct = Math.min(Math.max(rsi, 0), 100);
+      document.getElementById("rsiFill").style.width = pct + "%";
+      document.getElementById("rsiMarker").style.left = pct + "%";
+
+      // RSI color
+      let rsiColor = "#fbbf24";
+      if (rsi < 30) rsiColor = "#4ade80";
+      if (rsi > 70) rsiColor = "#f87171";
+      document.getElementById("rsiFill").style.background = rsiColor;
+      document.getElementById("rsiValue").style.color = rsiColor;
+    }
+
+    // Trade table
+    const trades = data.trades || [];
+    const container = document.getElementById("tradeTable");
+
+    if (trades.length === 0) {
+      container.innerHTML = '<div class="empty-state">No trades yet — bot is analyzing the market...</div>';
+      return;
+    }
+
+    const rows = [...trades].reverse().map(t => {
+      const time = new Date(t.timestamp).toLocaleTimeString();
+      const price = parseFloat(t.price).toLocaleString("en-US", { style: "currency", currency: "USD" });
+      const attestCell = t.attestTxHash
+        ? `<a class="tx-link" href="${SEPOLIA_EXPLORER}${t.attestTxHash}" target="_blank">${t.attestTxHash.slice(0,10)}...✓</a>`
+        : `<span style="color:#475569">Pending whitelist</span>`;
+
+      return `
+        <tr>
+          <td>${time}</td>
+          <td><span class="badge badge-${t.signal}">${t.signal}</span></td>
+          <td style="font-family:monospace">${price}</td>
+          <td style="color:#64748b">RSI ${t.rsi}</td>
+          <td style="font-family:monospace; font-size:12px; color:#64748b">${t.krakenOrderId || "—"}</td>
+          <td>${attestCell}</td>
+        </tr>`;
+    }).join("");
+
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Signal</th>
+            <th>Price</th>
+            <th>RSI</th>
+            <th>Order ID</th>
+            <th>On-Chain Proof</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  // Fetch immediately, then every 5 seconds
+  fetchStatus();
+  setInterval(fetchStatus, 5000);
+</script>
+</body>
+</html>

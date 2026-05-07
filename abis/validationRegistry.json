@@ -1,0 +1,66 @@
+[
+  {
+    "name": "postAttestation",
+    "type": "function",
+    "inputs": [
+      { "name": "agentId", "type": "uint256" },
+      { "name": "checkpointHash", "type": "bytes32" },
+      { "name": "score", "type": "uint8" },
+      { "name": "proofType", "type": "uint8" },
+      { "name": "proof", "type": "bytes" },
+      { "name": "notes", "type": "string" }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "postEIP712Attestation",
+    "type": "function",
+    "inputs": [
+      { "name": "agentId", "type": "uint256" },
+      { "name": "checkpointHash", "type": "bytes32" },
+      { "name": "score", "type": "uint8" },
+      { "name": "proof", "type": "bytes" },
+      { "name": "notes", "type": "string" }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "getValidationStatus",
+    "type": "function",
+    "inputs": [{ "name": "requestHash", "type": "bytes32" }],
+    "outputs": [
+      { "name": "validatorAddress", "type": "address" },
+      { "name": "agentId", "type": "uint256" },
+      { "name": "response", "type": "uint8" },
+      { "name": "responseHash", "type": "bytes32" },
+      { "name": "tag", "type": "string" },
+      { "name": "lastUpdate", "type": "uint256" }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "name": "getSummary",
+    "type": "function",
+    "inputs": [
+      { "name": "agentId", "type": "uint256" },
+      { "name": "validatorAddresses", "type": "address[]" },
+      { "name": "tag", "type": "string" }
+    ],
+    "outputs": [
+      { "name": "count", "type": "uint64" },
+      { "name": "averageResponse", "type": "uint8" }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "event",
+    "name": "AttestationPosted",
+    "inputs": [
+      { "name": "agentId", "indexed": true, "type": "uint256" },
+      { "name": "checkpointHash", "indexed": true, "type": "bytes32" },
+      { "name": "score", "indexed": false, "type": "uint8" }
+    ]
+  }
+]

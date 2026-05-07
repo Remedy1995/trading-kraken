@@ -1,0 +1,22 @@
+{
+  "name": "trading-kraken-erc8004",
+  "version": "1.0.0",
+  "description": "AI Trading Agent for Kraken x ERC-8004 Hackathon — autonomous trading with on-chain identity",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "register": "node index.js --action register",
+    "claim-vault": "node index.js --action claim-vault",
+    "trade": "node index.js --action trade",
+    "status": "node index.js --action status"
+  },
+  "dependencies": {
+    "axios": "^1.6.8",
+    "dotenv": "^16.4.5",
+    "ethers": "^6.11.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

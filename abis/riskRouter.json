@@ -1,0 +1,54 @@
+[
+  {
+    "name": "submitTradeIntent",
+    "type": "function",
+    "inputs": [
+      {
+        "name": "intent",
+        "type": "tuple",
+        "components": [
+          { "name": "agentId", "type": "uint256" },
+          { "name": "pair", "type": "string" },
+          { "name": "side", "type": "uint8" },
+          { "name": "amountUsd", "type": "uint256" },
+          { "name": "maxPrice", "type": "uint256" },
+          { "name": "nonce", "type": "uint256" },
+          { "name": "deadline", "type": "uint256" }
+        ]
+      },
+      { "name": "signature", "type": "bytes" }
+    ],
+    "outputs": [
+      { "name": "approved", "type": "bool" },
+      { "name": "reason", "type": "string" }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "name": "getRiskParams",
+    "type": "function",
+    "inputs": [{ "name": "agentId", "type": "uint256" }],
+    "outputs": [
+      { "name": "maxPositionUsd", "type": "uint256" },
+      { "name": "maxDrawdownBps", "type": "uint256" },
+      { "name": "maxTradesPerHour", "type": "uint256" }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "name": "claimVaultCapital",
+    "type": "function",
+    "inputs": [{ "name": "agentId", "type": "uint256" }],
+    "outputs": [{ "name": "amount", "type": "uint256" }],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "event",
+    "name": "TradeIntentSubmitted",
+    "inputs": [
+      { "name": "agentId", "indexed": true, "type": "uint256" },
+      { "name": "pair", "indexed": false, "type": "string" },
+      { "name": "approved", "indexed": false, "type": "bool" }
+    ]
+  }
+]
